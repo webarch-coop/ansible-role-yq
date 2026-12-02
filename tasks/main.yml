@@ -29,8 +29,8 @@
         name: apt
         tasks_from: local_facts.yml
       when: >-
-        ( ansible_facts.ansible_local.dpkg.arch is not defined ) or
-        ( ansible_facts.ansible_local.bash.path is not defined )
+        (ansible_facts.ansible_local.dpkg.arch is not defined) or
+        (ansible_facts.ansible_local.bash.path is not defined)
 
     - name: Which yq
       ansible.builtin.command:
@@ -56,7 +56,10 @@
             http_agent: "{{ yq_user_agent }}"
           check_mode: false
           changed_when: false
+          delay: "{{ yq_download.delay }}"
+          retries: "{{ yq_download.retries }}"
           register: yq_latest_headers
+          until: yq_latest_headers.status == 302
 
         - name: Set a fact for the latest version of yq
           ansible.builtin.set_fact:
@@ -67,11 +70,12 @@
     - name: Set a fact for the proposed version of yq when not latest
       ansible.builtin.set_fact:
         yq_proposed: "{{ yq_version | string }}"
-      when: ( yq_proposed is not defined ) or ( yq_version != "latest" )
+      when: (yq_proposed is not defined) or (yq_version != "latest")
 
     - name: Download yq
       ansible.builtin.get_url:
-        url: "https://github.com/mikefarah/yq/releases/download/v{{ yq_proposed }}/yq_linux_{{ ansible_facts.ansible_local.dpkg.arch }}"
+        url: >-
+          https://github.com/mikefarah/yq/releases/download/v{{ yq_proposed }}/yq_linux_{{ ansible_facts.ansible_local.dpkg.arch }}
         dest: "/root/yq_linux_{{ ansible_facts.ansible_local.dpkg.arch }}"
         mode: "0700"
         owner: root
@@ -87,7 +91,7 @@
       when:
         - yq_completion is defined
         - yq_completion != []
-        - ( "bash" in yq_completion )
+        - ("bash" in yq_completion)
 
     - name: Copy yq into place
       ansible.builtin.copy:
