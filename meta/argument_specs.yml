@@ -25,6 +25,19 @@ argument_specs:
         choices:
           - bash
         description: Types of shell completion to install, currently only bash is supported.
+      yq_download:
+        description: Dictionary of variables for download retries and delay.
+        required: true
+        type: dict
+        options:
+          delay:
+            description: Download retry delay.
+            required: true
+            type: int
+          retries:
+            description: Download failure retries.
+            required: true
+            type: int
       yq_user_agent:
         required: true
         type: str
